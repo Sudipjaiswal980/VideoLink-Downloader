@@ -1,12 +1,45 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VideoLink Downloader</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#101426;color:#f7f8ff;min-height:100vh}header{padding:20px 6%;border-bottom:1px solid #343a55;font-size:22px;font-weight:800}main{max-width:820px;margin:8vh auto;padding:20px}h1{font-size:clamp(32px,6vw,58px);line-height:1.08;margin:0 0 14px}p{color:#b9c3df;line-height:1.6}.panel{background:#202640;border:1px solid #39415e;border-radius:22px;padding:24px;margin:30px 0;box-shadow:0 15px 50px #0004}input{width:100%;padding:16px;border:1px solid #58627d;border-radius:12px;background:#11172b;color:white;font-size:16px}button{border:0;border-radius:12px;padding:14px 20px;background:#6458ef;color:white;font-size:16px;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.secondary{background:#37415f}#preview{margin-top:22px}img{max-width:150px;max-height:180px;border-radius:12px;object-fit:cover}#status{color:#f4c66e}footer{color:#a4aec9;text-align:center;padding:24px}small{color:#a4aec9}
-</style><header>▶ VideoLink</header><main><h1>TikTok Video Downloader</h1><p>Paste a public TikTok video link and choose an available MP4 quality.</p>
-<section class="panel"><form id="lookup"><label for="url">TikTok video link</label><p><input id="url" type="url" required placeholder="https://www.tiktok.com/@user/video/..."></p><div class="actions"><button type="submit" id="go">Find video</button><button type="button" class="secondary" id="paste">Paste link</button></div></form><p id="status" role="status"></p>
-<div id="preview" hidden><img id="thumb" alt="Video thumbnail"><h3 id="title"></h3><small id="sizes"></small><form method="post" action="/download" id="dl"><input type="hidden" name="url" id="dlurl"><div class="actions"><button name="quality" value="hd">Download HD</button><button name="quality" value="sd" class="secondary">Download SD</button></div></form><p><small>HD uses the best available MP4. SD prefers 480p or below, with a 720p fallback. Availability varies.</small></p></div></section><p>Use only for videos you own or have permission to download. Private and live videos are not supported.</p></main><footer>VideoLink · Independent tool, not affiliated with TikTok</footer>
-<script>
-const $=id=>document.getElementById(id);
-$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText();$('preview').hidden=true}catch(e){$('status').textContent='Paste the link manually into the field.'}};
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VideoLink Downloader</title>
+  <style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui;background:#101426;color:#f7f8ff;min-height:100vh}header{padding:20px 6%;border-bottom:1px solid #343a55;font-size:22px;font-weight:800}main{max-width:820px;margin:6vh auto;padding:20px}h1{font-size:clamp(32px,6vw,58px);line-height:1.08;margin:0 0 14px}p,small{color:#b9c3df;line-height:1.5}.panel{background:#202640;border:1px solid #39415e;border-radius:22px;padding:22px;margin:24px 0}input{width:100%;padding:16px;border:1px solid #58627d;border-radius:12px;background:#11172b;color:white;font-size:16px}button{border:0;border-radius:12px;padding:14px 18px;background:#6458ef;color:white;font-size:16px;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.secondary{background:#37415f}img{max-width:150px;max-height:180px;border-radius:12px;object-fit:cover}#status{color:#f4c66e}.qualities{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.qualities button{text-align:left;width:100%;height:100%;background:#37415f}.qualities button:disabled{opacity:.4}.qualities small{display:block;color:#e0e4ff;font-weight:400;margin-top:5px}footer{color:#a4aec9;text-align:center;padding:24px}[hidden]{display:none!important}
+</style><header>▶ VideoLink</header>
+  <main>
+    <h1>TikTok Video Downloader</h1>
+    <p>Paste a public TikTok video link and select an available quality.</p>
+    <section class="panel">
+      <form id="lookup">
+        <label for="url">TikTok video link</label>
+        <p>
+          <input id="url" type="url" required placeholder="https://www.tiktok.com/@user/video/...">
+        </p>
+        <div class="actions">
+          <button id="go">Find video</button>
+          <button type="button" class="secondary" id="paste">Paste link</button>
+        </div>
+      </form>
+      <p id="status" role="status">
+      </p>
+      <div id="preview" hidden>
+        <img id="thumb" alt="Video thumbnail">
+        <h3 id="title">
+        </h3>
+        <h3>Download quality</h3>
+        <div class="qualities" id="qualities">
+        </div>
+        <p>
+          <small>Only available MP4 formats can be downloaded. Sizes may be estimates. No upscaling or recompression.</small>
+        </p>
+      </div>
+    </section>
+    <p>Only download videos you own or have permission to download.</p>
+  </main>
+  <footer>VideoLink · Independent tool, not affiliated with TikTok</footer>
+  <script>
+const $=id=>document.getElementById(id); const labels={360:'SD',480:'SD',720:'HD',1080:'Full HD',1440:'2K',2160:'4K'};
+$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText();$('preview').hidden=true}catch(e){$('status').textContent='Paste the link manually.'}};
 $('url').oninput=()=>{$('preview').hidden=true};
-$('lookup').onsubmit=async e=>{e.preventDefault();$('preview').hidden=true;$('go').disabled=true;$('status').textContent='Finding video…';const url=$('url').value;try{const r=await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!r.ok)throw Error(d.error);if(url!==$('url').value)return;$('title').textContent=d.title;$('sizes').textContent=d.heights.length?'Available heights: '+d.heights.join('p, ')+'p':'';$('thumb').hidden=!d.thumbnail;if(d.thumbnail)$('thumb').src=d.thumbnail;$('dlurl').value=url;$('preview').hidden=false;$('status').textContent='Choose a quality to download.'}catch(e){$('status').textContent=e.message||'Could not find video.'}finally{$('go').disabled=false}};
+$('lookup').onsubmit=async e=>{e.preventDefault();$('preview').hidden=true;$('go').disabled=true;$('status').textContent='Finding video…';const url=$('url').value;try{const r=await fetch('/api/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});const d=await r.json();if(!r.ok)throw Error(d.error);if(url!==$('url').value)return;$('title').textContent=d.title;$('thumb').hidden=!d.thumbnail;if(d.thumbnail)$('thumb').src=d.thumbnail;$('qualities').replaceChildren();const heights=[...new Set([480,720,1080,1440,2160,...d.formats.map(f=>f.height)])].sort((a,b)=>b-a);for(const h of heights){const f=d.formats.find(x=>x.height===h);const b=document.createElement('button');b.type='button';b.disabled=!f;b.textContent=h+'p '+(labels[h]||'');const s=document.createElement('small');s.textContent=f?(f.size?((f.estimated?'~':'')+(f.size/1048576).toFixed(2)+' MB'):'Size unknown'):'Unavailable';if(f&&f.bitrate)s.textContent+=' · '+Math.round(f.bitrate)+' kbps';b.append(s);if(f)b.onclick=()=>{const form=document.createElement('form');form.method='POST';form.action='/download';for(const [k,v] of Object.entries({url,format_id:f.id})){const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;form.append(i)}document.body.append(form);form.submit();form.remove()};$('qualities').append(b)}$('preview').hidden=false;$('status').textContent=d.formats.length?'Choose a quality.':'No compatible MP4 formats available.'}catch(e){$('status').textContent=e.message||'Could not find video.'}finally{$('go').disabled=false}};
 </script></html>
