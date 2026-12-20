@@ -17,6 +17,7 @@ def valid_url(raw):
 def options():
     return {'quiet': True, 'no_warnings': True, 'noplaylist': True,
             'socket_timeout': 20, 'retries': 1, 'max_filesize': 150*1024*1024,
+            'format_sort': ['res', 'tbr'], 'format_sort_force': True,
             'match_filter': yt_dlp.utils.match_filter_func('!is_live')}
 
 def info_for(url):
